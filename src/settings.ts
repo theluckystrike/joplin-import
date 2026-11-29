@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type Setting, type SettingDefinitionItem } from 'obsidian';
+import { proNoticeKind, renderProValueCard, sponsorsSettingItems } from './license/github-obsidian';
 import { safeFolder } from './convert';
 import { PRO_UI } from './pro';
 import type JoplinImportPlugin from './main';
@@ -37,6 +37,14 @@ export class JoplinImportSettingTab extends PluginSettingTab {
 		return [
 			{ name: 'Output folder', desc: 'Default vault folder for imported notes and attachments. You can change it in the import window.', control: { type: 'text', key: 'folder', defaultValue: DEFAULT_SETTINGS.folder } },
 			{ name: 'Write a report note', desc: 'After each import, write a note with the counts, missing resources and unsupported items into the output folder.', control: { type: 'toggle', key: 'report', defaultValue: DEFAULT_SETTINGS.report } },
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, { pluginId: 'joplin-import', surface: 'settings', detail: PRO_UI.proSummary });
+				},
+			},
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 		];
 	}

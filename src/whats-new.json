@@ -1,0 +1,29 @@
+{
+	"id": "joplin-import",
+	"name": "Joplin Export Import",
+	"version": "1.0.7",
+	"changes": [
+		"The audit now reads the same Joplin links as the import.",
+		"It counts images inside links, labels with escaped or nested brackets and HTML image tags.",
+		"Long single-line notes stay fast."
+	],
+	"tip": "Right-click a .jex file and select Import this Joplin archive to start the import.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Joplin Export Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",
+	"related": [
+		{
+			"id": "annotation-inbox",
+			"name": "Annotation Inbox",
+			"blurb": "Import Hypothesis highlights, notes and tags without duplicates."
+		},
+		{
+			"id": "cherrytree-import",
+			"name": "CherryTree Import",
+			"blurb": "Import unencrypted CherryTree XML, links and PNGs."
+		},
+		{
+			"id": "notestation-nsx-import",
+			"name": "Note Station NSX Import",
+			"blurb": "Import Note Station backups as notes with notebooks, dates, tags, and local attachments."
+		}
+	]
+}

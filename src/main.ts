@@ -1,4 +1,4 @@
-import { Plugin, TFile, normalizePath } from 'obsidian';
+import { Notice, Plugin, TFile, normalizePath } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
 import { TEXT } from './copy';
@@ -7,7 +7,7 @@ import { safeFolder, type Plan } from './convert';
 import { applyResync, ensureFolders, prepareImport, readArchiveFile, resyncPreview, stamp, writeImport, type ImportResult, type ResyncPreview } from './importer';
 import type { Archive } from './joplin';
 import { ImportModal, TITLE, notifyNeedsPro } from './modal';
-import { SPONSORS, bindPro, isPro, resetPro } from './pro';
+import { SPONSORS, bindPro, isPro, proNotice, resetPro } from './pro';
 import { JoplinImportSettingTab, normalizeSettings, type JoplinImportSettings } from './settings';
 
 export default class JoplinImportPlugin extends Plugin {
@@ -35,6 +35,7 @@ export default class JoplinImportPlugin extends Plugin {
 			for (const m of this.modals) m.updatePro();
 		}));
 		this.addCommand({ id: 'import-archive', name: TITLE, callback: () => { this.openImport(); } });
+		this.addCommand({ id: 'audit-archives', name: 'Audit links and attachments in Joplin archives', callback: () => void this.auditVaultArchives() });
 		this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
 			if (!(file instanceof TFile) || file.extension.toLowerCase() !== 'jex') return;
 			menu.addItem((item) => item.setTitle(TEXT.menu).setIcon('download').onClick(() => { this.openImport(file); }));
@@ -111,6 +112,25 @@ export default class JoplinImportPlugin extends Plugin {
 		} finally {
 			this.writing = false;
 		}
+	}
+
+	/** Pro: audits all .jex archives in the vault and writes one link and attachment audit note. */
+	async auditVaultArchives(folderInput = this.settings.folder, now: Date = new Date()): Promise<string | null> {
+		if (!isPro()) {
+			proNotice('The link and attachment audit is a pro feature.', 'audit');
+			return null;
+		}
+		const files = this.app.vault
+			.getFiles()
+			.filter((file) => file.extension.toLowerCase() === 'jex')
+			.sort((a, b) => a.path.localeCompare(b.path));
+		if (files.length === 0) {
+			new Notice('No .jex archive found in the vault.');
+			return null;
+		}
+		const path = await this.audit(files, folderInput, now);
+		new Notice(`Joplin audit written to ${path}.`);
+		return path;
 	}
 
 	/** Pro: reads each archive and writes one audit note into the folder. Returns the note path. */
