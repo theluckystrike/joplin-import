@@ -113,3 +113,7 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Report a problem in the repository issues with the app version and the error text. Remove private text before you share an archive. License: MIT.
+
+## Offline editor tools
+
+Browse 489 offline zero-cloud Open VSX extensions for Cursor, Windsurf, VSCodium, Trae, and VS Code at [vscode.zovo.one/open-vsx](https://vscode.zovo.one/open-vsx/). Direct `.vsix` sideload builds live on [GitHub Releases](https://github.com/theluckystrike/awesome-offline-vscode-cursor-tools/releases/tag/vsix-mirror-2026-12).
