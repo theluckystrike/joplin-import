@@ -118,7 +118,7 @@ describe('import against an in-memory vault', () => {
 describe('Pro', () => {
 	it('uses the reference GitHub Sponsors values', () => {
 		expect(SPONSORS).toEqual({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' });
-		expect(PRO_UI.priceText).toContain('$5 a month, or $15 once');
+		expect(PRO_UI.priceText).toContain('$29 once or $9 a month');
 	});
 
 	it('resync and audit need Pro and write nothing without it', async () => {
