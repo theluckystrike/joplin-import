@@ -1,6 +1,6 @@
 # Joplin Export Import
 
-<a href="https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=joplin-import"><img alt="Pro is 15 dollars once or 5 dollars a month on GitHub Sponsors" src="https://img.shields.io/badge/Pro-%2415%20once%20or%20%245%2Fmonth-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+<a href="https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=joplin-import"><img alt="Pro is 29 dollars once or 9 dollars a month on GitHub Sponsors" src="https://img.shields.io/badge/Pro-%2429%20once%20or%20%249%2Fmonth-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 
 Import a Joplin JEX archive into your vault as Markdown notes. Notebooks become folders, Joplin links become vault links, and resources become attachments. The report names each Joplin Markdown link `[...](:/<id>)` that stays as source text. Notes keep their source ID, tags and dates in their properties. Check the preview before the import.
 
@@ -54,7 +54,9 @@ Select two or more `.jex` files in the import window and select "Write audit". T
 
 ## Install
 
-For manual installation, copy `main.js`, `manifest.json` and `styles.css` from a release into `<vault>/.obsidian/plugins/joplin-import/`. Enable the plugin in Community plugins. Obsidian 1.13.4 or later is necessary.
+Open Settings, Community plugins, then Browse. Search for "Joplin Export Import". Select Install, then Enable.
+
+For manual installation, copy `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/joplin-import/`. Reload Community plugins, then enable Joplin Export Import. Obsidian 1.13.4 or later is necessary.
 
 ## Usage
 
@@ -67,9 +69,11 @@ For manual installation, copy `main.js`, `manifest.json` and `styles.css` from a
 
 ## Settings
 
-- Output folder: the default output folder. Change it in the import window.
-- Write a report note: default on.
-- Pro: GitHub sign in, sponsorship status and Refresh.
+| Setting | Default | Description |
+| --- | --- | --- |
+| Output folder | `Joplin import` | Default vault folder for imported notes and attachments. You can override it in the import window. |
+| Write a report note | On | Writes a report note with counts, errors, missing resources and unsupported items into the output folder. |
+| Pro | Signed out | GitHub Sponsors sign in, sponsorship status and manual refresh. |
 
 ## FAQ
 
@@ -94,7 +98,8 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | Free | $0 | Core features with no account required |
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

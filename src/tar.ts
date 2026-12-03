@@ -45,7 +45,7 @@ function paxPath(data: Uint8Array): string | null {
 		const space = data.indexOf(32, i);
 		if (space < 0) break;
 		const len = Number(decoder.decode(data.subarray(i, space)));
-		if (!Number.isInteger(len) || len <= 0) break;
+		if (!Number.isInteger(len) || len <= space - i + 1 || i + len > data.length) break;
 		const record = decoder.decode(data.subarray(space + 1, i + len - 1));
 		const eq = record.indexOf('=');
 		if (eq > 0 && record.slice(0, eq) === 'path') path = record.slice(eq + 1);
@@ -91,6 +91,7 @@ export function readTar(bytes: Uint8Array): TarMember[] {
 		if (type === '1' || type === '2' || type === 'K') throw new Error(`Unsafe archive member "${name}": links are not allowed. The import stops before it writes a file.`);
 		const safe = safeMemberName(name);
 		if (type === '5') continue;
+		if (safe === '') throw new Error(`Unsafe archive member "${name}". The import stops before it writes a file.`);
 		if (type !== '0' && type !== '\0' && type !== '7') throw new Error(`Unsupported archive member "${name}" (type ${type}). The import stops before it writes a file.`);
 		if (seen.has(safe)) throw new Error(`The archive has two members with the name "${safe}".`);
 		seen.add(safe);

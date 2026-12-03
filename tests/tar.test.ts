@@ -36,6 +36,17 @@ describe('tar reader', () => {
 		const fake = { length: MAX_TAR_BYTES + 1 } as Uint8Array;
 		expect(() => readTar(fake)).toThrow(/larger than 100 MiB/);
 	});
+
+	it('ignores truncated or malformed pax records and rejects empty regular file names', () => {
+		const badPax = enc.encode('999 path=resources/truncated.png\n');
+		const t1 = writeTar([{ name: 'PaxHeader', data: badPax, type: 'x' }, { name: 'fallback.md', data: enc.encode('ok') }]);
+		expect(readTar(t1).map((x) => x.name)).toEqual(['fallback.md']);
+		const shortPax = enc.encode('2 path=x\n');
+		const t2 = writeTar([{ name: 'PaxHeader', data: shortPax, type: 'x' }, { name: 'keep.md', data: enc.encode('ok') }]);
+		expect(readTar(t2).map((x) => x.name)).toEqual(['keep.md']);
+		const emptyName = writeTar([{ name: './', data: enc.encode('x'), type: '0' }]);
+		expect(() => readTar(emptyName)).toThrow(/Unsafe archive member/);
+	});
 });
 
 describe('Joplin items', () => {
