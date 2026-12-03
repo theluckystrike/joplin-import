@@ -24,7 +24,7 @@ export const SPONSORS: SponsorsConfig = {
 
 export const PRO_UI = {
 	proSummary: 'Pro adds a resync of changed source notes after a file preview, and a link and attachment audit of several archives.',
-	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.',
 };
 
 type Listener = () => void;

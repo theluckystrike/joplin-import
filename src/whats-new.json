@@ -1,7 +1,7 @@
 {
 	"id": "joplin-import",
 	"name": "Joplin Export Import",
-	"version": "1.0.9",
+	"version": "1.0.10",
 	"changes": [
 		"The audit now reads the same Joplin links as the import.",
 		"It counts images inside links, labels with escaped or nested brackets and HTML image tags.",
