@@ -42,7 +42,16 @@ export class JoplinImportSettingTab extends PluginSettingTab {
 				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
 				render: (setting: Setting) => {
 					setting.settingEl.empty();
-					renderProValueCard(setting.settingEl, { pluginId: 'joplin-import', surface: 'settings', detail: PRO_UI.proSummary });
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'joplin-import',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Resync changed Joplin source notes after reviewing a file-by-file preview',
+							'Audit links and attachments across multiple JEX archives at once',
+							'Write structured Markdown audit reports directly into your output folder',
+						],
+					});
 				},
 			},
 			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
