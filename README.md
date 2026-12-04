@@ -32,7 +32,7 @@ Each new imported note gets these properties: `title`, `joplin_id`, `created` an
 
 ### Local attachments
 
-The import copies each resource that has a file to `<output folder>/_resources/<resource id>`, with an extension when present. An embed such as `![Photo](:/<resource id>)` becomes `![[<path>|Photo]]`. A link to a PDF or another file becomes a plain vault link. An image inside a link, as the web clipper writes it, becomes a Markdown image inside a Markdown link, and a note target becomes the note path. An HTML image tag with a resource ID becomes an embed with its pixel width, if set.
+The import copies each resource that has a file to `<output folder>/_resources/<resource id>`, with an extension when present. A Joplin image embed becomes an Obsidian embed with the alt label preserved. A link to a PDF or another file becomes a plain vault link. An image inside a link, as the web clipper writes it, becomes a Markdown image inside a Markdown link, and a note target becomes the note path. An HTML image tag with a resource ID becomes an embed with its pixel width, if set.
 
 When a resource has no file in the archive, the source link or tag stays and the report names it. The other notes import as usual. When a folder cannot be created, the report names it and the import skips its files.
 
@@ -74,6 +74,10 @@ For manual installation, copy `main.js`, `manifest.json` and `styles.css` from t
 | Output folder | `Joplin import` | Default vault folder for imported notes and attachments. You can override it in the import window. |
 | Write a report note | On | Writes a report note with counts, errors, missing resources and unsupported items into the output folder. |
 | Pro | Signed out | GitHub Sponsors sign in, sponsorship status and manual refresh. |
+
+## Pro
+
+Pro adds resync for changed notes after a file-by-file preview and multi-archive link auditing. Select two or more `.jex` files to write one Markdown audit note into your output folder with link, attachment, and duplicate counts.
 
 ## FAQ
 
