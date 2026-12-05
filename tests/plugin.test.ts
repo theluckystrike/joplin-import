@@ -194,4 +194,17 @@ describe('import window', () => {
 		expect(vault.getFileByPath('Joplin import/Work/Trip--aaaa0001000000000000000000000001.md')).not.toBeNull();
 		modal.close();
 	});
+
+	it('explains when everything in the archive already exists and labels modal controls', async () => {
+		const { plugin, vault } = await setup({ 'export.jex': members(PHOTO) });
+		plugin.settings.report = false;
+		const archive = await plugin.readArchive(vault.getFileByPath('export.jex')! as never);
+		await plugin.importPlan(plugin.prepare(archive, 'Joplin import'), 'export.jex');
+		const modal = plugin.openImport(vault.getFileByPath('export.jex')! as never);
+		expect(modal.contentEl.querySelector('select[aria-label="Joplin archive"]')).not.toBeNull();
+		expect(modal.contentEl.querySelector('input[aria-label="Output folder"]')).not.toBeNull();
+		await modal.refreshPreview();
+		expect(modal.contentEl.querySelector('.joplin-import-status')?.textContent).toBe('Preview ready. Everything in this archive already exists in the output folder.');
+		modal.close();
+	});
 });

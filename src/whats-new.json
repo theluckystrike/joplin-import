@@ -1,11 +1,9 @@
 {
 	"id": "joplin-import",
 	"name": "Joplin Export Import",
-	"version": "1.0.12",
+	"version": "1.0.17",
 	"changes": [
-		"The audit now reads the same Joplin links as the import.",
-		"It counts images inside links, labels with escaped or nested brackets and HTML image tags.",
-		"Long single-line notes stay fast."
+		"The import modal now supports Cmd+Enter or Ctrl+Enter to preview or import, labels archive and output folder controls for screen readers, and clearly states when every item in an archive already exists."
 	],
 	"tip": "Right-click a .jex file and select Import this Joplin archive to start the import.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Joplin Export Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",

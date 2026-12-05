@@ -39,16 +39,27 @@ export class ImportModal extends Modal {
 		} else {
 			new Setting(this.contentEl).setName('Archive').setDesc(TEXT.archiveHelp).addDropdown((d) => {
 				for (const f of files) d.addOption(f.path, f.path);
+				d.selectEl.setAttribute('aria-label', 'Joplin archive');
 				d.setValue(this.file?.path ?? '').onChange((path) => {
 					this.file = files.find((f) => f.path === path) ?? null;
 					this.invalidate();
 				});
 			});
 		}
-		new Setting(this.contentEl).setName('Output folder').setDesc('The plugin creates this folder if it does not exist. Existing paths in it are skipped.').addText((t) => t.setValue(this.folder).onChange((v) => {
-			this.folder = v;
-			this.invalidate();
-		}));
+		new Setting(this.contentEl).setName('Output folder').setDesc('The plugin creates this folder if it does not exist. Existing paths in it are skipped.').addText((t) => {
+			t.inputEl.setAttribute('aria-label', 'Output folder');
+			t.setValue(this.folder).onChange((v) => {
+				this.folder = v.trim();
+				this.invalidate();
+			});
+		});
+		this.scope.register(['Mod'], 'Enter', (evt) => {
+			if (this.busy || !this.file) return false;
+			evt.preventDefault();
+			if (this.canWritePlan(this.plan)) void this.run(() => this.doImport());
+			else void this.run(() => this.refreshPreview());
+			return false;
+		});
 		this.status = this.contentEl.createDiv({ cls: 'joplin-import-status', attr: { role: 'status', 'aria-live': 'polite' } });
 		this.preview = this.contentEl.createDiv({ cls: 'joplin-import-preview' });
 		this.actions = this.contentEl.createDiv({ cls: 'joplin-import-actions' });
@@ -104,7 +115,11 @@ export class ImportModal extends Modal {
 		this.drawPreview(plan);
 		this.drawActions();
 		this.updatePro();
-		this.message('Preview ready. Nothing is written until you select Import.');
+		this.message(this.canWritePlan(plan) ? 'Preview ready. Nothing is written until you select Import.' : 'Preview ready. Everything in this archive already exists in the output folder.');
+	}
+
+	private canWritePlan(plan: Plan | null): boolean {
+		return !!plan && (plan.notes.some((n) => n.status === 'new') || plan.attachments.some((a) => a.status === 'new'));
 	}
 
 	private drawPreview(plan: Plan): void {
@@ -140,8 +155,7 @@ export class ImportModal extends Modal {
 		const el = this.actions;
 		if (!el || this.disposed) return;
 		el.empty();
-		const plan = this.plan;
-		const canWrite = !!plan && (plan.notes.some((n) => n.status === 'new') || plan.attachments.some((a) => a.status === 'new'));
+		const canWrite = this.canWritePlan(this.plan);
 		new Setting(el)
 			.addButton((b) => b.setButtonText('Preview').setDisabled(this.busy || !this.file).onClick(() => void this.run(() => this.refreshPreview())))
 			.addButton((b) => b.setButtonText('Import').setCta().setDisabled(this.busy || !canWrite).onClick(() => void this.run(() => this.doImport())));
@@ -203,6 +217,7 @@ export class ImportModal extends Modal {
 		if (!this.resync) throw new Error('Select Preview changes first.');
 		const r = await this.plugin.applyResync(this.resync);
 		this.resync = null;
+		if (this.disposed) return;
 		this.message(`Resync complete: ${r.updated} notes updated, ${r.skipped.length} skipped.`);
 		this.updatePro();
 	}
@@ -212,6 +227,7 @@ export class ImportModal extends Modal {
 		const files = jexFiles(this.app.vault);
 		const picked = files.filter((f) => paths.includes(f.path));
 		const path = await this.plugin.audit(picked.length ? picked : files, this.folder);
+		if (this.disposed) return path;
 		this.message(`Audit written: ${path}`);
 		return path;
 	}
