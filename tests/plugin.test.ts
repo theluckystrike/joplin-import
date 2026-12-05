@@ -207,4 +207,43 @@ describe('import window', () => {
 		expect(modal.contentEl.querySelector('.joplin-import-status')?.textContent).toBe('Preview ready. Everything in this archive already exists in the output folder.');
 		modal.close();
 	});
+
+	it('validates output folder live with accessible error attributes and fails fast before reading archive', async () => {
+		const { plugin, vault } = await setup({ 'export.jex': members(PHOTO) });
+		const readSpy = vi.spyOn(plugin, 'readArchive');
+		const modal = plugin.openImport(vault.getFileByPath('export.jex')! as never);
+		const input = modal.contentEl.querySelector<HTMLInputElement>('input[aria-label="Output folder"]')!;
+		const status = modal.contentEl.querySelector<HTMLElement>('.joplin-import-status')!;
+		expect(input.getAttribute('aria-invalid')).toBe('false');
+		expect(input.getAttribute('aria-describedby')).toBe(status.id);
+		expect(modal.contentEl.getAttribute('aria-busy')).toBe('false');
+
+		input.value = '../escape';
+		input.dispatchEvent(new Event('input'));
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(status.textContent).toContain('plain vault path');
+		const previewBtn = [...modal.contentEl.querySelectorAll('button')].find((b) => b.textContent === 'Preview');
+		expect(previewBtn?.disabled).toBe(true);
+		await expect(modal.refreshPreview()).rejects.toThrow(/plain vault path/);
+		expect(readSpy).not.toHaveBeenCalled();
+
+		input.value = 'Valid folder';
+		input.dispatchEvent(new Event('input'));
+		expect(input.getAttribute('aria-invalid')).toBe('false');
+		const enabledBtn = [...modal.contentEl.querySelectorAll('button')].find((b) => b.textContent === 'Preview');
+		expect(enabledBtn?.disabled).toBe(false);
+		modal.close();
+	});
+
+	it('labels archive audit toggles and guards against deleted archive files before reading', async () => {
+		const { app, plugin, vault } = await setup({ 'export.jex': members(PHOTO) });
+		const file = vault.getFileByPath('export.jex')!;
+		const modal = plugin.openImport(file as never);
+		expect(modal.contentEl.querySelector('[aria-label="Include export.jex in archive audit"]')).not.toBeNull();
+		await app.vault.delete(file as never);
+		const readBinarySpy = vi.spyOn(vault, 'readBinary');
+		await expect(plugin.readArchive(file as never)).rejects.toThrow(/no longer in the vault/);
+		expect(readBinarySpy).not.toHaveBeenCalled();
+		modal.close();
+	});
 });

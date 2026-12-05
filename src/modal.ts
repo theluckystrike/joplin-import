@@ -1,11 +1,12 @@
 import { Modal, Setting, type TFile } from 'obsidian';
-import type { Plan } from './convert';
+import { safeFolder, type Plan } from './convert';
 import { jexFiles, type ResyncPreview } from './importer';
 import { TEXT } from './copy';
 import { isPro, proNotice } from './pro';
 import type JoplinImportPlugin from './main';
 
 export const TITLE = 'Import a Joplin archive';
+const STATUS_ID = 'joplin-import-status';
 
 export class ImportModal extends Modal {
 	private file: TFile | null;
@@ -16,6 +17,7 @@ export class ImportModal extends Modal {
 	private disposed = false;
 	private generation = 0;
 	private readonly auditPick = new Set<string>();
+	private folderInput: HTMLInputElement | null = null;
 	private status: HTMLElement | null = null;
 	private preview: HTMLElement | null = null;
 	private actions: HTMLElement | null = null;
@@ -32,6 +34,7 @@ export class ImportModal extends Modal {
 		this.setTitle(TITLE);
 		this.modalEl.addClass('joplin-import-modal');
 		this.contentEl.addClass('joplin-import');
+		this.contentEl.setAttribute('aria-busy', 'false');
 		const files = jexFiles(this.app.vault);
 		this.contentEl.createEl('p', { text: TEXT.intro });
 		if (!files.length) {
@@ -47,20 +50,22 @@ export class ImportModal extends Modal {
 			});
 		}
 		new Setting(this.contentEl).setName('Output folder').setDesc('The plugin creates this folder if it does not exist. Existing paths in it are skipped.').addText((t) => {
+			this.folderInput = t.inputEl;
 			t.inputEl.setAttribute('aria-label', 'Output folder');
+			t.inputEl.setAttribute('aria-describedby', STATUS_ID);
 			t.setValue(this.folder).onChange((v) => {
 				this.folder = v.trim();
 				this.invalidate();
 			});
 		});
 		this.scope.register(['Mod'], 'Enter', (evt) => {
-			if (this.busy || !this.file) return false;
+			if (this.busy || !this.file || this.folderError() !== null) return false;
 			evt.preventDefault();
 			if (this.canWritePlan(this.plan)) void this.run(() => this.doImport());
 			else void this.run(() => this.refreshPreview());
 			return false;
 		});
-		this.status = this.contentEl.createDiv({ cls: 'joplin-import-status', attr: { role: 'status', 'aria-live': 'polite' } });
+		this.status = this.contentEl.createDiv({ cls: 'joplin-import-status', attr: { id: STATUS_ID, role: 'status', 'aria-live': 'polite' } });
 		this.preview = this.contentEl.createDiv({ cls: 'joplin-import-preview' });
 		this.actions = this.contentEl.createDiv({ cls: 'joplin-import-actions' });
 		this.proEl = this.contentEl.createDiv({ cls: 'joplin-import-pro' });
@@ -68,12 +73,23 @@ export class ImportModal extends Modal {
 		this.updatePro();
 	}
 
+	private folderError(): string | null {
+		try {
+			safeFolder(this.folder);
+			return null;
+		} catch (e) {
+			return e instanceof Error ? e.message : String(e);
+		}
+	}
+
 	private invalidate(): void {
 		this.generation++;
 		this.plan = null;
 		this.resync = null;
 		this.preview?.empty();
-		this.message(this.file ? 'Select Preview to read the archive.' : 'No archive selected.');
+		const err = this.folderError();
+		this.folderInput?.setAttribute('aria-invalid', err ? 'true' : 'false');
+		this.message(err ?? (this.file ? 'Select Preview to read the archive.' : 'No archive selected.'));
 		this.drawActions();
 	}
 
@@ -84,6 +100,7 @@ export class ImportModal extends Modal {
 	private async run(action: () => Promise<void>): Promise<void> {
 		if (this.busy || this.disposed) return;
 		this.busy = true;
+		this.contentEl.setAttribute('aria-busy', 'true');
 		this.drawActions();
 		this.updatePro();
 		try {
@@ -96,6 +113,7 @@ export class ImportModal extends Modal {
 		} finally {
 			this.busy = false;
 			if (!this.disposed) {
+				this.contentEl.setAttribute('aria-busy', 'false');
 				this.drawActions();
 				this.updatePro();
 			}
@@ -105,10 +123,11 @@ export class ImportModal extends Modal {
 	/** Reads the archive and converts it in memory. Writes nothing. */
 	async refreshPreview(): Promise<void> {
 		if (!this.file) throw new Error('No archive selected.');
+		const folder = safeFolder(this.folder);
 		const generation = ++this.generation;
 		this.message(`Reading ${this.file.name}…`);
 		const archive = await this.plugin.readArchive(this.file);
-		const plan = this.plugin.prepare(archive, this.folder);
+		const plan = this.plugin.prepare(archive, folder);
 		if (this.disposed || generation !== this.generation) return;
 		this.plan = plan;
 		this.resync = null;
@@ -156,8 +175,9 @@ export class ImportModal extends Modal {
 		if (!el || this.disposed) return;
 		el.empty();
 		const canWrite = this.canWritePlan(this.plan);
+		const invalidFolder = this.folderError() !== null;
 		new Setting(el)
-			.addButton((b) => b.setButtonText('Preview').setDisabled(this.busy || !this.file).onClick(() => void this.run(() => this.refreshPreview())))
+			.addButton((b) => b.setButtonText('Preview').setDisabled(this.busy || !this.file || invalidFolder).onClick(() => void this.run(() => this.refreshPreview())))
 			.addButton((b) => b.setButtonText('Import').setCta().setDisabled(this.busy || !canWrite).onClick(() => void this.run(() => this.doImport())));
 	}
 
@@ -192,10 +212,13 @@ export class ImportModal extends Modal {
 		const files = jexFiles(this.app.vault);
 		el.createEl('p', { cls: 'setting-item-description', text: 'Check the note links and resource links of the selected archives. The audit writes one report note into the output folder.' });
 		for (const f of files) {
-			new Setting(el).setName(f.path).addToggle((t) => t.setValue(this.auditPick.has(f.path)).setDisabled(off).onChange((v) => {
-				if (v) this.auditPick.add(f.path);
-				else this.auditPick.delete(f.path);
-			}));
+			new Setting(el).setName(f.path).addToggle((t) => {
+				t.toggleEl.setAttribute('aria-label', `Include ${f.path} in archive audit`);
+				t.setValue(this.auditPick.has(f.path)).setDisabled(off).onChange((v) => {
+					if (v) this.auditPick.add(f.path);
+					else this.auditPick.delete(f.path);
+				});
+			});
 		}
 		new Setting(el).setDesc('With no archive selected, the audit uses each .jex file in the vault.').addButton((b) => b.setButtonText('Write audit').setDisabled(off || !files.length).onClick(() => void this.run(() => this.writeAudit().then(() => undefined))));
 	}
@@ -243,6 +266,7 @@ export class ImportModal extends Modal {
 	onClose(): void {
 		this.disposed = true;
 		this.generation++;
+		this.folderInput = null;
 		this.contentEl.empty();
 		this.plan = null;
 		this.resync = null;

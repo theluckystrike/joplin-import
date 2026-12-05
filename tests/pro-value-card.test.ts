@@ -43,6 +43,7 @@ describe('ProValueCard and Rank 15 Pro upgrades', () => {
 		const setting = new Setting(document.createElement('div'));
 		row.render(setting, {} as never);
 		expect(setting.settingEl.textContent).toContain(PRO_VALUE_HEADLINE);
+		expect(PRO_VALUE_HEADLINE).toContain('278+');
 		const primaryCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primaryCta?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
 		expect(primaryCta?.getAttribute('href')).toContain('tier_id=690565');
@@ -50,8 +51,10 @@ describe('ProValueCard and Rank 15 Pro upgrades', () => {
 		const link = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=joplin-import&s=settings');
 		expect(link?.textContent).toBe(PRO_VALUE_COMPARE_TEXT);
+		expect(PRO_VALUE_COMPARE_TEXT).toContain('278+');
 		const bratLink = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-brat');
 		expect(bratLink?.textContent).toBe(PRO_BRAT_CTA_TEXT);
+		expect(PRO_BRAT_CTA_TEXT).toContain('141+');
 		const features = setting.settingEl.querySelectorAll('ul.pf-pro-value-card-features li');
 		expect(features).toHaveLength(3);
 		const activate = setting.settingEl.querySelector<HTMLParagraphElement>('p.pf-pro-value-card-activate');

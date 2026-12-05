@@ -12,10 +12,12 @@ export function jexFiles(vault: Vault): TFile[] {
 	return vault.getFiles().filter((f) => f.extension.toLowerCase() === 'jex').sort((a, b) => a.path.localeCompare(b.path));
 }
 
-/** Reads and checks a .jex file of the vault. The size check comes before the read. */
+/** Reads and checks a .jex file of the vault. The existence and size checks come before the read. */
 export async function readArchiveFile(vault: Vault, file: TFile): Promise<Archive> {
-	if (file.stat.size > MAX_TAR_BYTES) throw new Error(`${file.name} is larger than ${MAX_TAR_BYTES / 1024 / 1024} MiB. Export fewer notebooks from Joplin and import each file.`);
-	return readJex(new Uint8Array(await vault.readBinary(file)));
+	const current = vault.getAbstractFileByPath(file.path);
+	if (!(current instanceof TFile)) throw new Error(`${file.name} is no longer in the vault. Reopen the import window to refresh the archive list.`);
+	if ((current.stat?.size ?? 0) > MAX_TAR_BYTES) throw new Error(`${current.name} is larger than ${MAX_TAR_BYTES / 1024 / 1024} MiB. Export fewer notebooks from Joplin and import each file.`);
+	return readJex(new Uint8Array(await vault.readBinary(current)));
 }
 
 /** Converts the archive in memory and marks the paths that exist. Writes nothing. */
