@@ -122,11 +122,11 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Report a problem in the repository issues with the app version and the error text. Remove private text before you share an archive. License: MIT.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Joplin Import.
-2. Open the Joplin Import settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Export a `.jex` archive from Joplin and place that file inside your Obsidian vault.
+2. Right-click the `.jex` file and select "Import this Joplin archive", or run `Joplin Export Import: Import a Joplin archive` from the command palette.
+3. Pick an output folder, select Preview to inspect note counts and missing links, then select Import to create your Markdown notes and attachments.
 
 ## Free and Pro comparison
 
@@ -141,3 +141,7 @@ Report a problem in the repository issues with the app version and the error tex
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a private plugin or a tailored workflow, [NoteMods Custom](https://notemods.com/custom/) offers a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For existing plugins, [NoteMods Pro](https://notemods.com/pro/) unlocks every Pro feature at $9/mo monthly or $29 lifetime.
