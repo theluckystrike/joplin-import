@@ -1,9 +1,9 @@
 {
 	"id": "joplin-import",
 	"name": "Joplin Export Import",
-	"version": "1.0.18",
+	"version": "1.0.19",
 	"changes": [
-		"The import modal now validates output folders live with accessible error states, sets aria-busy during async work, labels archive audit toggles, and guards against deleted .jex files before reading."
+		"Settings now show both direct GitHub Sponsors options side by side ($29 lifetime one-time and $9/mo monthly, cancel anytime) with accessible labels."
 	],
 	"tip": "Right-click a .jex file and select Import this Joplin archive to start the import.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Joplin Export Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",

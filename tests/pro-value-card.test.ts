@@ -3,11 +3,16 @@ import { Setting } from 'obsidian';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	PRO_BRAT_CTA_TEXT,
+	PRO_MONTHLY_CHECKOUT_URL,
 	PRO_SPONSOR_CHECKOUT_URL,
 	PRO_VALUE_ACTIVATE_NOTE,
 	PRO_VALUE_COMPARE_TEXT,
+	PRO_VALUE_CTA_ARIA_LABEL,
 	PRO_VALUE_CTA_TEXT,
 	PRO_VALUE_HEADLINE,
+	PRO_VALUE_MONTHLY_CTA_ARIA_LABEL,
+	PRO_VALUE_MONTHLY_CTA_TEXT,
+	renderProValueCard,
 } from '../src/license/github-obsidian';
 import data from './vectors/joplin-import.json';
 import JoplinImportPlugin from '../src/main';
@@ -47,7 +52,15 @@ describe('ProValueCard and Rank 15 Pro upgrades', () => {
 		const primaryCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primaryCta?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
 		expect(primaryCta?.getAttribute('href')).toContain('tier_id=690565');
+		expect(primaryCta?.getAttribute('href')).toContain('frequency=one-time');
 		expect(primaryCta?.textContent).toBe(PRO_VALUE_CTA_TEXT);
+		expect(primaryCta?.getAttribute('aria-label')).toBe(PRO_VALUE_CTA_ARIA_LABEL);
+		const secondaryCta = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-secondary');
+		expect(secondaryCta?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(secondaryCta?.getAttribute('href')).toContain('tier_id=690564');
+		expect(secondaryCta?.getAttribute('href')).toContain('frequency=recurring');
+		expect(secondaryCta?.textContent).toBe(PRO_VALUE_MONTHLY_CTA_TEXT);
+		expect(secondaryCta?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_CTA_ARIA_LABEL);
 		const link = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=joplin-import&s=settings');
 		expect(link?.textContent).toBe(PRO_VALUE_COMPARE_TEXT);
@@ -62,6 +75,19 @@ describe('ProValueCard and Rank 15 Pro upgrades', () => {
 
 		plugin.pro = fakePro(true) as never;
 		expect(row.visible()).toBe(false);
+	});
+
+	it('renders both $29 lifetime and $9/mo monthly GitHub Sponsors CTAs with aria-labels in renderProValueCard', () => {
+		const host = document.createElement('div');
+		const card = renderProValueCard(host, { pluginId: 'joplin-import', surface: 'settings' });
+		const primaryCta = card.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
+		const secondaryCta = card.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-secondary');
+		expect(primaryCta?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
+		expect(primaryCta?.getAttribute('href')).toContain('tier_id=690565');
+		expect(primaryCta?.getAttribute('aria-label')).toBe(PRO_VALUE_CTA_ARIA_LABEL);
+		expect(secondaryCta?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(secondaryCta?.getAttribute('href')).toContain('tier_id=690564');
+		expect(secondaryCta?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_CTA_ARIA_LABEL);
 	});
 
 	it('gates auditVaultArchives when free and writes an audit note when Pro', async () => {
