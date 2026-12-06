@@ -1,5 +1,5 @@
 import { Modal, Setting, type TFile } from 'obsidian';
-import { safeFolder, type Plan } from './convert';
+import { previewSummaryText, safeFolder, type Plan } from './convert';
 import { jexFiles, type ResyncPreview } from './importer';
 import { TEXT } from './copy';
 import { isPro, proNotice } from './pro';
@@ -178,7 +178,22 @@ export class ImportModal extends Modal {
 		const invalidFolder = this.folderError() !== null;
 		new Setting(el)
 			.addButton((b) => b.setButtonText('Preview').setDisabled(this.busy || !this.file || invalidFolder).onClick(() => void this.run(() => this.refreshPreview())))
+			.addButton((b) => b.setButtonText('Copy summary').setDisabled(this.busy || !this.plan).onClick(() => void this.copySummary()))
 			.addButton((b) => b.setButtonText('Import').setCta().setDisabled(this.busy || !canWrite).onClick(() => void this.run(() => this.doImport())));
+	}
+
+	/** Copies a Markdown summary of the current preview plan to the clipboard. */
+	async copySummary(): Promise<string> {
+		if (!this.plan || !this.file) throw new Error('Select Preview first.');
+		const text = previewSummaryText(this.plan, this.file.path);
+		try {
+			if (!navigator.clipboard?.writeText) throw new Error('Clipboard is not available.');
+			await navigator.clipboard.writeText(text);
+			if (!this.disposed) this.message('Preview summary copied to clipboard.');
+		} catch (e) {
+			if (!this.disposed) this.message(e instanceof Error ? e.message : 'Could not copy preview summary.');
+		}
+		return text;
 	}
 
 	/** Writes the previewed plan. */

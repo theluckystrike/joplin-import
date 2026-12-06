@@ -12,7 +12,7 @@ The plugin reads the archive on your device and does not change it. The import n
 
 ### Preview the archive before a write
 
-Select a `.jex` file that is in your vault and an output folder. The preview shows the counts of the archive, of new notes and attachments, and of existing paths to skip. It shows the first output paths and lists missing resources, missing note links, unsupported items, changed tag names and notebook problems.
+Select a `.jex` file that is in your vault and an output folder. The preview shows the counts of the archive, of new notes and attachments, and of existing paths to skip. It shows the first output paths and lists missing resources, missing note links, unsupported items, changed tag names and notebook problems. Select Copy summary to copy the preview counts and issue lists as Markdown before you import.
 
 The preview converts the notes in memory and writes nothing. Close the window without Import, and no folder or file is created. Import creates new files only: it checks each output path just before the write and skips a path that exists. With "Write a report note" on, the report gives counts, errors, missing resources and unsupported items.
 

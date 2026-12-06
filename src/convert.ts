@@ -371,3 +371,29 @@ export function reportText(plan: Plan, source: string, stamp: string, result: { 
 	section('Notebook problems', plan.report.notebooks);
 	return `${out.join('\n')}\n`;
 }
+
+/** Markdown summary of a previewed import plan, for copying before any files are written. */
+export function previewSummaryText(plan: Plan, source: string): string {
+	const c = plan.counts;
+	const newNotes = plan.notes.filter((n) => n.status === 'new').length;
+	const newFiles = plan.attachments.filter((a) => a.status === 'new').length;
+	const existing = plan.notes.length - newNotes + plan.attachments.length - newFiles;
+	const out = [
+		'# Joplin import preview',
+		'',
+		`Source archive: ${source}`,
+		`Output folder: ${plan.folder}`,
+		`Archive counts: ${c.notes} notes, ${c.notebooks} notebooks, ${c.tags} tags, ${c.resources} resources.`,
+		`Planned writes: ${newNotes} new notes and ${newFiles} new attachments. Existing paths to skip: ${existing}.`,
+	];
+	const section = (title: string, lines: string[]) => {
+		if (!lines.length) return;
+		out.push('', `## ${title} (${lines.length})`, '', ...lines.map((l) => `- ${l}`));
+	};
+	section('Missing resources', plan.report.missingResources);
+	section('Missing note links', plan.report.missingNotes);
+	section('Unsupported items', plan.report.unsupported);
+	section('Changed tags', plan.report.tags);
+	section('Notebook problems', plan.report.notebooks);
+	return `${out.join('\n')}\n`;
+}

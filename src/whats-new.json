@@ -1,9 +1,9 @@
 {
 	"id": "joplin-import",
 	"name": "Joplin Export Import",
-	"version": "1.0.19",
+	"version": "1.1.0",
 	"changes": [
-		"Settings now show both direct GitHub Sponsors options side by side ($29 lifetime one-time and $9/mo monthly, cancel anytime) with accessible labels."
+		"Added a Copy summary button in the import window so you can copy the preview counts and issue lists as Markdown before writing any files."
 	],
 	"tip": "Right-click a .jex file and select Import this Joplin archive to start the import.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Joplin Export Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",

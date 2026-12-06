@@ -246,4 +246,28 @@ describe('import window', () => {
 		expect(readBinarySpy).not.toHaveBeenCalled();
 		modal.close();
 	});
+
+	it('copies a Markdown preview summary to clipboard and enables the Copy summary button after Preview', async () => {
+		const { plugin, vault } = await setup({ 'export.jex': members(PHOTO) });
+		const modal = plugin.openImport(vault.getFileByPath('export.jex')! as never);
+		const copyBefore = [...modal.contentEl.querySelectorAll('button')].find((b) => b.textContent === 'Copy summary');
+		expect(copyBefore?.disabled).toBe(true);
+		await expect(modal.copySummary()).rejects.toThrow(/Select Preview first/);
+
+		await modal.refreshPreview();
+		const copyAfter = [...modal.contentEl.querySelectorAll('button')].find((b) => b.textContent === 'Copy summary');
+		expect(copyAfter?.disabled).toBe(false);
+
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		const summary = await modal.copySummary();
+		expect(writeText).toHaveBeenCalledWith(summary);
+		expect(summary).toContain('# Joplin import preview');
+		expect(summary).toContain('Source archive: export.jex');
+		expect(summary).toContain('Output folder: Joplin import');
+		expect(summary).toContain('Archive counts: 1 notes, 1 notebooks, 0 tags, 1 resources.');
+		expect(summary).toContain('Planned writes: 1 new notes and 1 new attachments. Existing paths to skip: 0.');
+		expect(modal.contentEl.querySelector('.joplin-import-status')?.textContent).toBe('Preview summary copied to clipboard.');
+		modal.close();
+	});
 });
